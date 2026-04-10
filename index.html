@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>帽子工厂人格测试</title>
+  <link href="https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f4ede0;
+      --card: #fffdf7;
+      --ink: #1e1208;
+      --ink2: #5a3a1a;
+      --red: #b01a1a;
+      --gold: #9a7000;
+      --gold-bg: #fdf3c8;
+      --border: #cdb98a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      background-image:
+        radial-gradient(ellipse at 15% 10%, rgba(154,112,0,.06) 0%, transparent 55%),
+        radial-gradient(ellipse at 85% 90%, rgba(176,26,26,.05) 0%, transparent 55%);
+      min-height: 100vh;
+      font-family: 'Noto Serif SC', serif;
+      color: var(--ink);
+    }
+    .page { max-width: 660px; margin: 0 auto; padding: 2rem 1.4rem 5rem; }
+
+    /* HEADER */
+    .hd { text-align: center; margin-bottom: 2.4rem; padding-bottom: 1.4rem; border-bottom: 2px solid var(--border); position: relative; }
+    .hd::after { content: '◆'; position: absolute; bottom: -.65rem; left: 50%; transform: translateX(-50%); color: var(--gold); background: var(--bg); padding: 0 .5rem; font-size: .75rem; }
+    .hd-sub { font-size: .75rem; letter-spacing: .45em; color: var(--ink2); margin-bottom: .5rem; }
+    .hd-title { font-family: 'ZCOOL XiaoWei', serif; font-size: 2.6rem; letter-spacing: .06em; line-height: 1.2; }
+    .hd-title em { color: var(--red); font-style: normal; }
+
+    /* CARD */
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 3px; padding: 2rem; position: relative; box-shadow: 4px 4px 0 rgba(30,18,8,.06); }
+    .card::after { content: ''; position: absolute; top: 5px; left: 5px; right: -5px; bottom: -5px; border: 1px solid var(--border); border-radius: 3px; z-index: -1; opacity: .35; pointer-events: none; }
+
+    .hidden { display: none !important; }
+
+    /* START */
+    .start-body { text-align: center; }
+    .intro { font-size: 1rem; line-height: 2; color: var(--ink2); margin: 1.4rem 0; }
+    .intro strong { color: var(--ink); }
+
+    /* BUTTONS — both identical */
+    .btn {
+      background: var(--ink); color: #fff8e0; border: none;
+      padding: .9rem 2.6rem; font-size: 1.05rem;
+      font-family: 'ZCOOL XiaoWei', serif; letter-spacing: .18em;
+      cursor: pointer; border-radius: 2px;
+      box-shadow: 3px 3px 0 var(--gold);
+      transition: background .18s, transform .15s, box-shadow .15s;
+      display: inline-block;
+    }
+    .btn:hover { background: var(--red); transform: translate(-1px,-1px); box-shadow: 4px 4px 0 var(--gold); }
+
+    /* QUIZ */
+    .prog-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.1rem; gap: .7rem; }
+    .q-badge { background: var(--ink); color: var(--gold-bg); padding: .22rem .8rem; border-radius: 2px; font-family: 'ZCOOL XiaoWei', serif; letter-spacing: .1em; font-size: .9rem; white-space: nowrap; }
+    .prog-wrap { flex: 1; height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; }
+    .prog-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--red)); border-radius: 3px; transition: width .38s ease; width: 0%; }
+
+    .q-text { font-size: 1.2rem; font-weight: 700; line-height: 1.75; margin: 1.4rem 0; min-height: 72px; }
+    .q-num { color: var(--red); font-family: 'Ma Shan Zheng', cursive; font-size: 1.35rem; margin-right: .25rem; }
+
+    .opts { display: flex; flex-direction: column; gap: .65rem; }
+    .opt {
+      background: #fff; border: 1.5px solid var(--border); border-radius: 3px;
+      padding: .95rem 1.1rem; text-align: left;
+      font-size: .97rem; font-family: 'Noto Serif SC', serif;
+      color: var(--ink2); cursor: pointer;
+      display: flex; align-items: flex-start; gap: .65rem; line-height: 1.65;
+      transition: border-color .15s, background .15s, transform .12s;
+      width: 100%;
+    }
+    .opt:hover { border-color: var(--red); color: var(--ink); background: #fff7f0; transform: translateX(3px); }
+    .opt-ltr { font-family: 'Ma Shan Zheng', cursive; font-size: 1.05rem; color: var(--gold); min-width: 1.3rem; line-height: 1.65; flex-shrink: 0; }
+
+    .nav-row { margin-top: 1rem; }
+    .btn-back {
+      background: none; border: 1px solid var(--border); color: var(--ink2);
+      padding: .35rem 1.1rem; font-size: .85rem; font-family: 'Noto Serif SC', serif;
+      cursor: pointer; border-radius: 2px; transition: all .14s;
+    }
+    .btn-back:hover { border-color: var(--red); color: var(--red); }
+
+    /* RESULT */
+    .res-top { text-align: center; margin-bottom: 1.4rem; }
+    .res-eyebrow { font-size: .75rem; letter-spacing: .5em; color: var(--ink2); margin-bottom: .4rem; }
+    .portrait {
+      width: 148px; height: 148px; margin: 0 auto .9rem;
+      border: 3px double var(--gold); border-radius: 3px;
+      display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(circle, #fff9e0 0%, var(--gold-bg) 100%);
+      font-size: 4.8rem; position: relative;
+    }
+    .portrait::before { content: ''; position: absolute; inset: 4px; border: 1px solid rgba(154,112,0,.28); border-radius: 2px; pointer-events: none; }
+    .res-name { font-family: 'ZCOOL XiaoWei', serif; font-size: 2.8rem; letter-spacing: .1em; margin: .25rem 0; }
+    .res-tags { display: flex; justify-content: center; gap: .5rem; flex-wrap: wrap; margin: .8rem 0; }
+    .res-tag { padding: .28rem .85rem; background: var(--gold-bg); border: 1px solid var(--border); font-size: .82rem; color: var(--ink2); border-radius: 2px; }
+
+    .desc-box { background: var(--bg); border: 1px solid var(--border); padding: 1.1rem 1.3rem; border-radius: 3px; margin: 1.1rem 0; }
+    .desc-box h4 { font-size: .78rem; letter-spacing: .22em; color: var(--ink2); margin-bottom: .5rem; }
+    .desc-box p { font-size: .97rem; line-height: 1.9; color: var(--ink); }
+
+    .hr { border: none; border-top: 1px solid var(--border); margin: 1.1rem 0; }
+    .res-btns { display: flex; gap: .9rem; justify-content: center; flex-wrap: wrap; margin-top: 1.3rem; }
+
+    @media (max-width: 460px) {
+      .hd-title { font-size: 2rem; }
+      .res-name { font-size: 2.1rem; }
+      .q-text { font-size: 1.05rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+  <div class="hd">
+    <div class="hd-sub">人格深度鉴定档案</div>
+    <div class="hd-title">帽子工厂<em>人格测试</em></div>
+  </div>
+
+  <!-- START -->
+  <div id="start" class="card start-body">
+    <p class="intro">本测试共 <strong>40道情境题</strong>，从四个维度评估你的帽子人格，<br>最终在 <strong>35顶经典帽子</strong> 中为你找到专属那一顶。</p>
+    <button class="btn" onclick="startTest()">开始深度鉴定</button>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz" class="hidden card">
+    <div class="prog-row">
+      <div class="q-badge">第 <span id="cur-q">1</span> / 40 题</div>
+      <div class="prog-wrap"><div class="prog-fill" id="prog"></div></div>
+    </div>
+    <div class="q-text" id="q-text"></div>
+    <div class="opts" id="opts"></div>
+    <div class="nav-row">
+      <button class="btn-back hidden" id="btn-back" onclick="prevQ()">← 返回上一题</button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result" class="hidden card">
+    <div class="res-top">
+      <div class="res-eyebrow">鉴定完毕 · 您的专属帽子是</div>
+      <div class="portrait"><span id="r-emoji">🎩</span></div>
+      <div class="res-name" id="r-name"></div>
+      <div class="res-tags" id="r-tags"></div>
+    </div>
+    <div class="desc-box">
+      <h4>📋 档案分析</h4>
+      <p id="r-desc"></p>
+    </div>
+    <div class="hr"></div>
+    <div class="res-btns">
+      <button class="btn" onclick="shareResult()">🔗 复制档案</button>
+      <button class="btn" onclick="restart()">✌️ 重新鉴定</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ================================================================
+// 四个维度，每维度10题，共40题
+// 每题四个选项，得分为 +1、+0.5、-0.5、-1（映射到该维度的正/负方向）
+// 每维度满分区间 [-10, +10]
+// 三档划分：
+//   H (high/正)  : score >= 2
+//   M (mid/中)   : -2 < score < 2
+//   L (low/负)   : score <= -2
+//
+// 维度定义：
+//   A: 激进(+) vs 保守(-)   — 对变革、冒险的欲望
+//   B: 投机(+) vs 原则(-)   — 对规则与利益的处理
+//   C: 高调(+) vs 低调(-)   — 表达欲与曝光欲
+//   D: 离心(+) vs 忠诚(-)   — 对上级/体制的服从度
+//
+// 帽子用4位码表示，如 HHLM = A高 B高 C低 D中
+// ================================================================
+
+// ── 题库 ──────────────────────────────────────────────────────────
+// 选项顺序：+1 / +0.5 / -0.5 / -1
+// sc 值直接是维度得分
+const questionBank = [
+
+  // ══ 维度A：激进(+) vs 保守(-) ══
+  { dim:'A', q:'团队面临一个高收益但风险未知的全新项目，你的第一直觉是？',
+    opts:[
+      { t:'富贵险中求，先干再说', sc: 1 },
+      { t:'可以尝试，但要留好后路', sc: 0.5 },
+      { t:'先做详细评估，再谨慎决定', sc: -0.5 },
+      { t:'用成熟方案，稳妥第一', sc: -1 }
+    ]},
+  { dim:'A', q:'你发现公司一项多年老制度严重拖慢效率，你会？',
+    opts:[
+      { t:'越级公开提议废除，必要时拉人联署', sc: 1 },
+      { t:'在自己权限内灵活绕开它', sc: 0.5 },
+      { t:'私下向领导反映，等待处理', sc: -0.5 },
+      { t:'制度存在必有道理，照做就是', sc: -1 }
+    ]},
+  { dim:'A', q:'你有一个颠覆性方案，但同事们普遍反对，你会？',
+    opts:[
+      { t:'顶着压力独自推进，结果来证明一切', sc: 1 },
+      { t:'小范围试验，用数据说服大家', sc: 0.5 },
+      { t:'修改方案降低风险后重新提交', sc: -0.5 },
+      { t:'暂时搁置，等待合适时机', sc: -1 }
+    ]},
+  { dim:'A', q:'关于职业规划，你内心更认同哪种？',
+    opts:[
+      { t:'人生要不断突破舒适区，换赛道才有新天地', sc: 1 },
+      { t:'保持开放，有好机会就大胆抓住', sc: 0.5 },
+      { t:'深耕一个领域，稳扎稳打更有价值', sc: -0.5 },
+      { t:'不折腾是福，做好本职就够了', sc: -1 }
+    ]},
+  { dim:'A', q:'面对行业大洗牌，你的应对更偏向？',
+    opts:[
+      { t:'主动转行跳槽，提前卡位', sc: 1 },
+      { t:'开拓副业，寻找新突破口', sc: 0.5 },
+      { t:'提升核心技能，静观其变', sc: -0.5 },
+      { t:'抱紧现有饭碗，以不变应万变', sc: -1 }
+    ]},
+  { dim:'A', q:'行业出现颠覆性新技术，你的第一反应是？',
+    opts:[
+      { t:'兴奋，这是弯道超车的机会', sc: 1 },
+      { t:'积极了解，看能否结合自己的工作', sc: 0.5 },
+      { t:'观望，等市场验证后再跟进', sc: -0.5 },
+      { t:'担忧，这会打乱现有的节奏', sc: -1 }
+    ]},
+  { dim:'A', q:'有人提议彻底重构运行多年但问题不断的老系统，你的态度？',
+    opts:[
+      { t:'力挺，推倒重来才能根治问题', sc: 1 },
+      { t:'支持，但要分阶段控制风险', sc: 0.5 },
+      { t:'倾向修补现有系统，重构成本太高', sc: -0.5 },
+      { t:'坚决反对，能跑就别乱动', sc: -1 }
+    ]},
+  { dim:'A', q:'如果你可以选择工作方式，你更倾向于？',
+    opts:[
+      { t:'每隔几年换一个全新领域，保持新鲜感', sc: 1 },
+      { t:'在同一领域内尝试不同方向和角色', sc: 0.5 },
+      { t:'专注一条路深挖，偶尔拓展边界', sc: -0.5 },
+      { t:'找到一个稳定位置后一直做下去', sc: -1 }
+    ]},
+  { dim:'A', q:'你主导的项目遇到了意外障碍，你倾向于？',
+    opts:[
+      { t:'立刻调整策略，走一条完全不同的路', sc: 1 },
+      { t:'灵活应变，尝试几种新方案', sc: 0.5 },
+      { t:'回到原计划，找到障碍的解法', sc: -0.5 },
+      { t:'按部就班，一步一步排除障碍', sc: -1 }
+    ]},
+  { dim:'A', q:'对于"试错"这件事，你怎么看？',
+    opts:[
+      { t:'试错是成长的必要代价，越早越好', sc: 1 },
+      { t:'可以试错，但要控制损失', sc: 0.5 },
+      { t:'尽量减少错误，多做预判', sc: -0.5 },
+      { t:'能不错就不错，稳健才是正道', sc: -1 }
+    ]},
+
+  // ══ 维度B：投机(+) vs 原则(-) ══
+  { dim:'B', q:'领导暗示你在一份有数据问题的报表上签字，你会？',
+    opts:[
+      { t:'顺水推舟签了，让领导欠自己人情', sc: 1 },
+      { t:'找借口让别人代签，不沾手', sc: 0.5 },
+      { t:'指出问题，要求修正后再签', sc: -0.5 },
+      { t:'坚决拒签，留下书面证据保护自己', sc: -1 }
+    ]},
+  { dim:'B', q:'遇到两部门互相甩锅的罗生门，你会？',
+    opts:[
+      { t:'看哪边势力更大，帮哪边说话', sc: 1 },
+      { t:'两边都不得罪，打太极和稀泥', sc: 0.5 },
+      { t:'只陈述自己亲眼所见的事实', sc: -0.5 },
+      { t:'追根究底，务必把责任划清楚', sc: -1 }
+    ]},
+  { dim:'B', q:'你偶然发现一个能快速获利但处于灰色地带的漏洞，你会？',
+    opts:[
+      { t:'闷声发大财，最大化利用到被堵上', sc: 1 },
+      { t:'小范围尝试，见好就收', sc: 0.5 },
+      { t:'绝不参与，当作从未看见', sc: -0.5 },
+      { t:'主动上报，推动修复', sc: -1 }
+    ]},
+  { dim:'B', q:'评优评先时，你认为最有效的方式是？',
+    opts:[
+      { t:'多在上级面前刷存在感，搞好关系', sc: 1 },
+      { t:'顺应考核风向，策略性地投其所好', sc: 0.5 },
+      { t:'用硬核的业绩数据说话', sc: -0.5 },
+      { t:'不争不抢，是金子总会发光', sc: -1 }
+    ]},
+  { dim:'B', q:'朋友请你内推一份简历，但此人明显不符合要求，你会？',
+    opts:[
+      { t:'帮忙推，人情大于一切', sc: 1 },
+      { t:'帮他包装简历，往合适方向靠', sc: 0.5 },
+      { t:'告知不符合要求，建议别投', sc: -0.5 },
+      { t:'委婉拒绝，不愿用信誉背书', sc: -1 }
+    ]},
+  { dim:'B', q:'竞争对手用了一种不光彩但极有效的手段，你会？',
+    opts:[
+      { t:'照抄，效果好就行', sc: 1 },
+      { t:'稍加改良规避风险后用', sc: 0.5 },
+      { t:'研究对手，但坚持正当方式竞争', sc: -0.5 },
+      { t:'公开揭露，不允许这种风气蔓延', sc: -1 }
+    ]},
+  { dim:'B', q:'在资源有限的情况下，你倾向于怎样分配利益？',
+    opts:[
+      { t:'优先给对自己最有用的人，利益交换合理', sc: 1 },
+      { t:'给能帮自己说好话的人，维护口碑', sc: 0.5 },
+      { t:'按贡献大小分配，透明公开', sc: -0.5 },
+      { t:'严格按规定来，不偏不倚', sc: -1 }
+    ]},
+  { dim:'B', q:'如果可以绕过繁琐但必要的审批流程节省时间，你会？',
+    opts:[
+      { t:'立刻绕过，效率比合规重要', sc: 1 },
+      { t:'在不留痕迹的情况下灵活处理', sc: 0.5 },
+      { t:'走完流程，同时提交优化建议', sc: -0.5 },
+      { t:'老实走完每一步，不走捷径', sc: -1 }
+    ]},
+  { dim:'B', q:'你发现同事在数据上做了一些对你有利的"美化"，你会？',
+    opts:[
+      { t:'默认接受，反正对自己有利', sc: 1 },
+      { t:'心里有数，以后找机会还人情', sc: 0.5 },
+      { t:'提出修正，数据应当真实', sc: -0.5 },
+      { t:'明确拒绝，并要求还原真实数据', sc: -1 }
+    ]},
+  { dim:'B', q:'在一个重要决策上，你更倾向于哪种逻辑？',
+    opts:[
+      { t:'先看对自己有没有好处，再谈其他', sc: 1 },
+      { t:'大方向符合利益就行，细节可以协商', sc: 0.5 },
+      { t:'先看是否符合规则和原则', sc: -0.5 },
+      { t:'按既定流程和标准，不受利益左右', sc: -1 }
+    ]},
+
+  // ══ 维度C：高调(+) vs 低调(-) ══
+  { dim:'C', q:'百人大会上主持人询问是否有不同意见，你确实有想法，你会？',
+    opts:[
+      { t:'立刻举手抢过话筒大声阐述', sc: 1 },
+      { t:'等别人先开头，然后紧跟发言', sc: 0.5 },
+      { t:'散会后私下找负责人单独交流', sc: -0.5 },
+      { t:'一言不发，安静当个背景板', sc: -1 }
+    ]},
+  { dim:'C', q:'你完成了一项极为出色的工作，通常会怎么处理？',
+    opts:[
+      { t:'发朋友圈，在群里让所有人都知道', sc: 1 },
+      { t:'在汇报时着重强调自己的贡献', sc: 0.5 },
+      { t:'把功劳归结为团队共同努力', sc: -0.5 },
+      { t:'做完就算了，被问到才说两句', sc: -1 }
+    ]},
+  { dim:'C', q:'工作群里有人激烈争论一个你很了解的话题，你会？',
+    opts:[
+      { t:'火速加入，引经据典舌战群儒', sc: 1 },
+      { t:'找准时机抛出一句总结，深藏功与名', sc: 0.5 },
+      { t:'默默吃瓜，只看不评论', sc: -0.5 },
+      { t:'直接设免打扰，觉得太吵', sc: -1 }
+    ]},
+  { dim:'C', q:'新来了一位能力很强的同事，你们协作同一项目，你会？',
+    opts:[
+      { t:'主动争取核心资源和话语权，确立主导地位', sc: 1 },
+      { t:'积极表现，让领导看到自己同样优秀', sc: 0.5 },
+      { t:'分工合作，各司其职，不争风头', sc: -0.5 },
+      { t:'退到辅助位置，让对方主导', sc: -1 }
+    ]},
+  { dim:'C', q:'要在全公司推广你提出的新方案，你更倾向于？',
+    opts:[
+      { t:'拉上大boss全体宣讲，声势浩大', sc: 1 },
+      { t:'做好PPT，在多个场合逐渐推广', sc: 0.5 },
+      { t:'悄悄在自己团队落地，让结果说话', sc: -0.5 },
+      { t:'把方案发给相关人，让别人来推动', sc: -1 }
+    ]},
+  { dim:'C', q:'你的个人观点和大多数人明显不同，你会？',
+    opts:[
+      { t:'大声说出来，让大家重新思考', sc: 1 },
+      { t:'找合适时机表达，确保被听到', sc: 0.5 },
+      { t:'只在小圈子聊，不想引起麻烦', sc: -0.5 },
+      { t:'默默憋在心里，没必要和别人唱反调', sc: -1 }
+    ]},
+  { dim:'C', q:'用一种动物形容你的社交风格，你更偏向？',
+    opts:[
+      { t:'孔雀——喜欢展现自我，天然吸引目光', sc: 1 },
+      { t:'鹦鹉——能言善道，善于活跃气氛', sc: 0.5 },
+      { t:'猫头鹰——安静观察，不轻易开口', sc: -0.5 },
+      { t:'穿山甲——自带厚甲，习惯隐藏自己', sc: -1 }
+    ]},
+  { dim:'C', q:'取得一个重要成果之后，你最自然的反应是？',
+    opts:[
+      { t:'迫不及待想让更多人知道', sc: 1 },
+      { t:'会向重要的人选择性地分享', sc: 0.5 },
+      { t:'心里满足，但不需要外部认可', sc: -0.5 },
+      { t:'低调处理，认为炫耀是不必要的', sc: -1 }
+    ]},
+  { dim:'C', q:'在一个你不熟悉的聚会中，你通常会？',
+    opts:[
+      { t:'主动打破沉默，让自己成为焦点', sc: 1 },
+      { t:'积极参与，适时加入话题', sc: 0.5 },
+      { t:'等别人来搭话，再慢慢融入', sc: -0.5 },
+      { t:'安静地待在角落，默默观察', sc: -1 }
+    ]},
+  { dim:'C', q:'如果领导表扬了你，你最可能的反应是？',
+    opts:[
+      { t:'趁机展示更多成果，进一步扩大影响', sc: 1 },
+      { t:'顺势表达自己下一步的计划和目标', sc: 0.5 },
+      { t:'谦虚接受，提到团队的贡献', sc: -0.5 },
+      { t:'简单道谢，不做过多回应', sc: -1 }
+    ]},
+
+  // ══ 维度D：离心(+) vs 忠诚(-) ══
+  { dim:'D', q:'上级做出了一个你认为明显有问题的决定，你会？',
+    opts:[
+      { t:'以行动抵制或拖延执行', sc: 1 },
+      { t:'公开提出异议，争取修改', sc: 0.5 },
+      { t:'执行，但私下表达顾虑', sc: -0.5 },
+      { t:'无条件执行，上级权威不容质疑', sc: -1 }
+    ]},
+  { dim:'D', q:'对于现在所在的组织，你的内心感受更接近？',
+    opts:[
+      { t:'有更好的机会立刻走，没有任何留恋', sc: 1 },
+      { t:'这只是个平台，随时可以更换', sc: 0.5 },
+      { t:'目前满意，短期不考虑离开', sc: -0.5 },
+      { t:'我以这里为家，荣辱与共', sc: -1 }
+    ]},
+  { dim:'D', q:'你的直接上级批评了你，你的感受是？',
+    opts:[
+      { t:'内心强烈抵触，记住了这笔账', sc: 1 },
+      { t:'视情况，批评有依据才接受', sc: 0.5 },
+      { t:'反思一下，觉得有道理就改', sc: -0.5 },
+      { t:'虚心接受，领导批评是对我的栽培', sc: -1 }
+    ]},
+  { dim:'D', q:'对于公司/组织制定的目标和价值观，你的态度是？',
+    opts:[
+      { t:'那是他们的事，我只关心个人利益', sc: 1 },
+      { t:'有自己的判断，不会完全照单全收', sc: 0.5 },
+      { t:'基本认同，有些地方可以理解', sc: -0.5 },
+      { t:'高度认同，个人目标应服从集体目标', sc: -1 }
+    ]},
+  { dim:'D', q:'如果组织要求你做一件你认为意义不大的事，你会？',
+    opts:[
+      { t:'直接拒绝或找理由推掉', sc: 1 },
+      { t:'敷衍了事，保留精力做有价值的事', sc: 0.5 },
+      { t:'完成，但内心希望得到解释', sc: -0.5 },
+      { t:'积极完成，组织安排必有深意', sc: -1 }
+    ]},
+  { dim:'D', q:'组织陷入困难时期，你的第一反应是？',
+    opts:[
+      { t:'尽快找好后路，沉船之前离开', sc: 1 },
+      { t:'开始评估自己的退出选项', sc: 0.5 },
+      { t:'尽力做好本职，等待局势好转', sc: -0.5 },
+      { t:'与组织共渡难关，这时候更要挺身而出', sc: -1 }
+    ]},
+  { dim:'D', q:'你更认同哪种对"忠诚"的理解？',
+    opts:[
+      { t:'忠诚是弱者的枷锁，强者只效忠自己', sc: 1 },
+      { t:'忠诚是一种手段，用完即止', sc: 0.5 },
+      { t:'忠诚是相互的，组织善待我我才回报', sc: -0.5 },
+      { t:'忠诚是美德，值得为此放弃个人利益', sc: -1 }
+    ]},
+  { dim:'D', q:'如果你认为现有制度存在根本性错误，你会？',
+    opts:[
+      { t:'想尽办法绕开或颠覆它', sc: 1 },
+      { t:'公开批评并推动变革', sc: 0.5 },
+      { t:'在制度内寻找合理的改进路径', sc: -0.5 },
+      { t:'尊重制度，从自身出发适应它', sc: -1 }
+    ]},
+  { dim:'D', q:'你如何看待"服从命令"这件事？',
+    opts:[
+      { t:'服从是对个人意志的压制，应当抵制', sc: 1 },
+      { t:'有条件服从，命令合理才执行', sc: 0.5 },
+      { t:'大多数情况下服从，有异议走正规渠道', sc: -0.5 },
+      { t:'服从是组织运转的基础，必须坚守', sc: -1 }
+    ]},
+  { dim:'D', q:'当组织的集体利益与你的个人利益发生冲突时？',
+    opts:[
+      { t:'个人利益优先，集体是抽象概念', sc: 1 },
+      { t:'视情况，个人损失太大时优先自己', sc: 0.5 },
+      { t:'一般倾向于顾全大局，个人让步', sc: -0.5 },
+      { t:'集体利益高于一切，个人应当服从', sc: -1 }
+    ]}
+];
+
+// ── 帽子数据库 ────────────────────────────────────────────────────
+// 键格式：4位字符串，每位是 H/M/L，对应 A B C D 的得分区间
+// H = score >= 2  (激进/投机/高调/离心)
+// M = -2 < score < 2
+// L = score <= -2 (保守/原则/低调/忠诚)
+
+const hatDB = {
+  // A激进 B投机 C高调 D离心
+  'HHHH': { name:'野心家',       emoji:'🦅', tags:['激进','投机','高调','离心'],
+    desc:'你思维敏捷，胆识过人，深谙审时度势之道。在公开场合你总是充满感染力，善于为自己争取最大利益，且不惧与任何权威正面交锋。手腕与目标感让你天然走在最前面，但孤注一掷的风险也始终如影随形。' },
+  'HHHL': { name:'走资派',       emoji:'💰', tags:['激进','投机','高调','忠诚'],
+    desc:'你借助体制的外壳为个人积累资本，台上高呼进步口号，台下精算政治收益。你的忠诚不是真心，而是一块上好的护身符。等羽翼丰满之日，谁也不知道你下一步会走向何方。' },
+  'HHHM': { name:'民主革命派',   emoji:'🎭', tags:['激进','投机','高调','游离'],
+    desc:'你用革命语言包装私利，借集体主义外衣推进个人议程。立场根据情势灵活调整，是最难被识破也最难被信任的类型。你擅长在各方势力之间寻找自己的最优位置。' },
+  'HHLH': { name:'邪风',         emoji:'💨', tags:['激进','投机','低调','离心'],
+    desc:'你是隐形的破坏者。表面沉默，内心却游走于规则之外，借助混乱的局势默默牟利。你带来的是不安定因素，风过之后只留下一地狼藉，而你早已悄然离场。' },
+  'HHLL': { name:'黑手',         emoji:'🤜', tags:['激进','投机','低调','忠诚'],
+    desc:'你在幕后操控，不露痕迹地推动对自己有利的局面。表面上是体制内的忠实一员，实则一直在为自己悄悄铺路。没人知道是你干的，这正是你最满意的工作状态。' },
+  'HHLM': { name:'特务',         emoji:'🕵️', tags:['激进','投机','低调','游离'],
+    desc:'你游走于各方势力之间，表面沉默却暗中搜集情报，永远只为利益最大化服务。没有永远的立场，只有永远的筹码。你清楚每个人的弱点，但从不轻易出手。' },
+  'HLHH': { name:'反党分子',     emoji:'☄️', tags:['激进','原则','高调','离心'],
+    desc:'你拒绝服从，但并非为了私利。你有一套坚定的信念体系，与现有组织的价值观根本性对立，并且毫不妥协地大声宣告出来。这条路注定孤独，但你坚信自己站在历史正确的一边。' },
+
+  // 调整：键只用 H/M/L（得分区间），B维度的 H=投机 L=原则
+  // 重新用 H/M/L 表示
+  'HLHH': { name:'逆流',         emoji:'🌊', tags:['激进','原则','高调','离心'],
+    desc:'你逆势而行，并非标新立异，而是真心认为主流方向走错了。你持有坚定信念，敢于公开质疑，愿意为此承受孤立和压力。哪怕最终被浪头拍回去，你也不会闭嘴。' },
+  'HLHL': { name:'急先锋',       emoji:'🔥', tags:['激进','原则','高调','忠诚'],
+    desc:'你是传说中的"反骨仔"。极度坚持底线与原则，路见不平必须拔刀，但你依然认同体制本身的合法性。面对不公，你是第一个站出来大声疾呼的人，活得坦荡热烈。' },
+  'HLHM': { name:'谩骂首长',     emoji:'📯', tags:['激进','原则','高调','游离'],
+    desc:'你认为自己掌握了真理，对上层的错误决策有强烈的道德义愤，并且毫不保留地大声宣泄出来。你不是在算计，你是真的气到了，而且气得理直气壮。' },
+  'HLLH': { name:'小修苗',       emoji:'🌱', tags:['激进','原则','低调','离心'],
+    desc:'你内心有强烈的变革冲动，却以一种沉默而持续的方式蔓延。你不声张，但每一步都在悄悄偏离既定轨道，等别人发现时，枝杈早已长歪了。' },
+  'HLLL': { name:'死硬派',       emoji:'🪨', tags:['激进','原则','低调','忠诚'],
+    desc:'你外表沉默寡言，内心却硬如磐石。你对认定的规则和真理有着近乎偏执的坚持，宁折不弯。面对改变，你用非暴力不合作的方式硬抗到底——你不出声，但你绝不让步。' },
+  'HLLM': { name:'怀恨在心',     emoji:'🩸', tags:['激进','原则','低调','游离'],
+    desc:'你表面顺从，内心却积蓄着未被消化的怨恨。你不反抗，但你记住了每一次不公正，在某个决定性的时刻，这些记忆会以某种方式一并释放出来。' },
+  'HMHH': { name:'大军阀',       emoji:'⚔️', tags:['激进','游走','高调','离心'],
+    desc:'你有强烈的个人权威欲，倾向于建立完全服从自己意志的独立王国。不在乎规则，也不在乎他人感受，凭借压迫性气场碾压一切障碍。不需要共识，只需要执行。' },
+  'HMHL': { name:'女皇帝',       emoji:'👸', tags:['激进','游走','高调','忠诚'],
+    desc:'你有极强的统治欲和自我认同，同时保有对权力体系独特的效忠——不是出于真心，而是用忠诚换取自己在权力顶端的一席之地。你不是在服从，你是在利用。' },
+  'HMHM': { name:'新兴资产阶级', emoji:'🏦', tags:['激进','游走','高调','游离'],
+    desc:'你嗅到了新秩序下的机会，迅速积累资源，建立属于自己的利益版图。你不依附任何旧势力，因为你自己就是新势力。立场灵活，但目标从不模糊——扩张、扩张、扩张。' },
+  'HMLH': { name:'黑帮凶',       emoji:'🔪', tags:['激进','游走','低调','离心'],
+    desc:'你行事粗暴直接，为达目的不择手段，依赖个人强悍和威慑力。没有组织纪律约束，所以也没有任何底线顾虑。你的逻辑很简单：谁挡我的路，就清除谁。' },
+  'HMLL': { name:'大恶霸',       emoji:'👊', tags:['激进','游走','低调','忠诚'],
+    desc:'你蛮横霸道，表面上是体制内的强力执行者，但手段早已超出规则允许的边界。你的能量让上层睁一只眼闭一只眼，也让周围的人对你又怕又恨。' },
+  'HMLM': { name:'叛徒',         emoji:'🗡️', tags:['激进','游走','低调','游离'],
+    desc:'你敢于彻底撕破与组织的关系，但不声张，行动力极强。你清楚这条路一旦走上就难以回头，所以每一步都经过精心计算。背叛不是冲动，是一盘早就下好的棋。' },
+
+  // A保守
+  'LHHH': { name:'造谣公司',     emoji:'📢', tags:['保守','投机','高调','离心'],
+    desc:'你行事稳健，却极擅长用言论制造混乱。你深知舆论的威力，在关键时刻总能放出对自己有利的"消息"。信息本身的真实性是次要的，能达到目的才是关键。' },
+  'LHHL': { name:'黑秀才',       emoji:'📜', tags:['保守','投机','高调','忠诚'],
+    desc:'你拿着笔杆子为利益集团服务，写出让人信服的文章和报告，但里面的逻辑是为权贵量身定制的。文字是你的武器，但枪口从来不指向主子。' },
+  'LHHM': { name:'变色龙',       emoji:'🦎', tags:['保守','投机','高调','游离'],
+    desc:'你是最懂生存哲学的墙头草。行事求稳，眼力见极佳，擅长在各种场合发表四平八稳、左右逢源的讲话。无论风向怎么变，你总能第一时间站在最安全有利的一方。' },
+  'LHLH': { name:'黑线人物',     emoji:'🕸️', tags:['保守','投机','低调','离心'],
+    desc:'你的影响通过隐蔽的关系网络扩散，从不在台面上露面，却能悄悄左右局面。你表面保守，实则暗中推动着对自己有利的议程，清查者永远不确定你到底站在哪一边。' },
+  'LHLL': { name:'混进群众里的坏人', emoji:'🐺', tags:['保守','投机','低调','忠诚'],
+    desc:'你完美地伪装成普通群众中的一员，口号喊得比谁都响，但暗地里却有着完全不同的目的。你的保护色就是那张融入集体的脸，让人毫无防备。' },
+  'LHLM': { name:'墙头草',       emoji:'🌾', tags:['保守','投机','低调','游离'],
+    desc:'你随风倒，没有明确的立场，永远悄悄跟着强势的一方走。不主动表态，一旦风向确定就迅速归队，从不做第一个也不做最后一个，永远活在安全区里。' },
+  'LLHH': { name:'攻击领导',     emoji:'🪃', tags:['保守','原则','高调','离心'],
+    desc:'你直接向权威发起正面冲击，公开质疑、挑战甚至诋毁上层。行事方式保守，但在对抗体制这件事上却毫不妥协。你选择了最直接也最危险的对抗方式。' },
+  'LLHL': { name:'经验主义',     emoji:'📚', tags:['保守','原则','高调','忠诚'],
+    desc:'你高度迷信过去的成功经验，相信走过的路比任何新理论都可靠。你乐于在公开场合用"以前的做法"评判一切新想法，严谨认真，但也因此得了个"爱说教"的名声。' },
+  'LLHM': { name:'民主派',       emoji:'🗳️', tags:['保守','原则','高调','游离'],
+    desc:'你相信集体决策和公开讨论，认为任何结论都应经过充分辩论。你是会议上的常规发言者，程序正义对你来说和结果同等重要。你不激进，但对规则和公正有着执拗的坚持。' },
+  'LLLH': { name:'不革命',       emoji:'🛋️', tags:['保守','原则','低调','离心'],
+    desc:'你不反对现状，也对一切变革提不起兴趣。你有自己的判断，但懒得表达，更懒得行动。既不主动推动改变，也不主动破坏稳定，只是想安安静静地待在原地。' },
+  'LLLL': { name:'绊脚石',       emoji:'🪨', tags:['保守','原则','低调','忠诚'],
+    desc:'你是规则的坚定守卫者，也是变革中最难撼动的那块砖。不爱说话，不搞投机，就是闷头按自己的死理做事。任何想走捷径的人都会在你这里碰一鼻子灰。' },
+  'LLLM': { name:'投降派',       emoji:'🏳️', tags:['保守','原则','低调','游离'],
+    desc:'你已经失去了抵抗的意志，选择以沉默和顺从换取安全。不是因为认同，而是因为看不到改变的可能，所以彻底放弃了立场。你不反抗，也不相信，只是随波逐流地活着。' },
+
+  // A中间
+  'MHHH': { name:'暗中盘算',     emoji:'🧮', tags:['游走','投机','高调','离心'],
+    desc:'你的外表积极活跃，脑子里却永远在做精密的得失运算。你不轻易出手，但每次出手都是经过反复推演之后的精确行动。你的热情是表演，你的目标是真的。' },
+  'MHLL': { name:'传话筒',       emoji:'📣', tags:['游走','投机','低调','忠诚'],
+    desc:'你是组织意志最忠实的放大器，上面怎么说你就怎么传，而且传得又快又响。但私下里，你也知道如何利用信息来保护和提升自己。你的价值在于可靠，而非独立判断。' },
+  'MLHH': { name:'小爬虫',       emoji:'🐛', tags:['游走','原则','高调','离心'],
+    desc:'你渺小却不甘心，表面上积极发声，实则一直在悄悄偏离轨道。你有自己的原则，但更有自己的野心，在发现机会之前，你会保持足够的低姿态让人放松警惕。' },
+  'MLLL': { name:'老好人',       emoji:'🐨', tags:['游走','原则','低调','忠诚'],
+    desc:'你不争不抢，求生欲极强，遇到冲突第一反应是和稀泥。你努力让所有人都不讨厌你，在集体中默默无闻。这顶帽子虽不起眼，却能保你在大多数风波中平安落地。' },
+  'MMLM': { name:'中庸之道',     emoji:'☯️', tags:['游走','游走','低调','游离'],
+    desc:'你信奉不偏不倚，凡事讲究平衡和折中。在你看来，走极端是危险的，找到各方都能接受的中间方案才是最高智慧。你是冲突的缓冲器，也是变革的减震器。' },
+};
+
+// 兜底帽子——当某个组合在数据库里找不到时使用最近邻匹配
+const fallbackHat = {
+  name:'墙头草', emoji:'✏️', tags:['游走','游走','游走','游走'],
+  desc:'你随风倒，没有明确的立场，永远悄悄跟着强势的一方走。不主动表态，一旦风向确定就迅速归队，从不做第一个也不做最后一个，永远活在安全区里。'
+};
+
+// ── 工具函数 ─────────────────────────────────────────────────────
+
+function tier(score) {
+  if (score >= 2)  return 'H';
+  if (score <= -2) return 'L';
+  return 'M';
+}
+
+function findHat(scores) {
+  const key = tier(scores.A) + tier(scores.B) + tier(scores.C) + tier(scores.D);
+  if (hatDB[key]) return { hat: hatDB[key], key };
+
+  // 最近邻：找汉明距离最近的已定义帽子
+  let best = null, bestDist = 99;
+  for (const [k, h] of Object.entries(hatDB)) {
+    let dist = 0;
+    for (let i = 0; i < 4; i++) if (k[i] !== key[i]) dist++;
+    if (dist < bestDist) { bestDist = dist; best = { hat: h, key: k }; }
+  }
+  return best || { hat: fallbackHat, key };
+}
+
+// Fisher-Yates 打乱 + 交叉排列（相邻不同维度）
+function buildQuestions(bank) {
+  const groups = { A: [], B: [], C: [], D: [] };
+  for (const q of bank) groups[q.dim].push(q);
+  for (const dim of Object.keys(groups)) {
+    const g = groups[dim];
+    for (let i = g.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [g[i], g[j]] = [g[j], g[i]];
+    }
+  }
+  const result = [];
+  const ptrs = { A:0, B:0, C:0, D:0 };
+  const keys = ['A','B','C','D'];
+  let left = bank.length;
+  while (left > 0) {
+    for (const k of keys) {
+      if (ptrs[k] < groups[k].length) {
+        result.push(groups[k][ptrs[k]++]);
+        left--;
+      }
+    }
+  }
+  return result;
+}
+
+// ── 状态 ─────────────────────────────────────────────────────────
+let questions = [];
+let current   = 0;
+let scores    = { A: 0, B: 0, C: 0, D: 0 };
+let history   = []; // { dim, sc } 用于回退
+
+function resetState() {
+  current = 0;
+  scores  = { A: 0, B: 0, C: 0, D: 0 };
+  history = [];
+}
+
+// ── 流程 ─────────────────────────────────────────────────────────
+function startTest() {
+  questions = buildQuestions(questionBank);
+  resetState();
+  document.getElementById('start').classList.add('hidden');
+  document.getElementById('result').classList.add('hidden');
+  document.getElementById('quiz').classList.remove('hidden');
+  renderQ();
+}
+
+function renderQ() {
+  const q = questions[current];
+  const total = questions.length;
+
+  document.getElementById('cur-q').textContent = current + 1;
+  document.getElementById('prog').style.width = ((current + 1) / total * 100) + '%';
+  document.getElementById('q-text').innerHTML =
+    `<span class="q-num">Q${current + 1}.</span>${q.q}`;
+
+  const container = document.getElementById('opts');
+  container.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt';
+    btn.innerHTML = `<span class="opt-ltr">${String.fromCharCode(65 + i)}</span><span>${opt.t}</span>`;
+    btn.addEventListener('click', () => pick(q.dim, opt.sc));
+    container.appendChild(btn);
+  });
+
+  const backBtn = document.getElementById('btn-back');
+  current > 0 ? backBtn.classList.remove('hidden') : backBtn.classList.add('hidden');
+}
+
+function pick(dim, sc) {
+  history.push({ dim, sc });
+  scores[dim] += sc;
+  if (current < questions.length - 1) {
+    current++;
+    renderQ();
+  } else {
+    showResult();
+  }
+}
+
+function prevQ() {
+  if (current > 0) {
+    const last = history.pop();
+    scores[last.dim] -= last.sc;
+    current--;
+    renderQ();
+  }
+}
+
+function showResult() {
+  document.getElementById('quiz').classList.add('hidden');
+  document.getElementById('result').classList.remove('hidden');
+
+  const { hat } = findHat(scores);
+
+  document.getElementById('r-emoji').textContent = hat.emoji;
+  document.getElementById('r-name').textContent  = hat.name;
+  document.getElementById('r-desc').textContent  = hat.desc;
+
+  const tagsEl = document.getElementById('r-tags');
+  tagsEl.innerHTML = '';
+  hat.tags.forEach(t => {
+    const s = document.createElement('span');
+    s.className = 'res-tag';
+    s.textContent = t;
+    tagsEl.appendChild(s);
+  });
+}
+
+function restart() {
+  document.getElementById('result').classList.add('hidden');
+  document.getElementById('quiz').classList.add('hidden');
+  document.getElementById('prog').style.width = '0%';
+  document.getElementById('opts').innerHTML = '';
+  document.getElementById('q-text').innerHTML = '';
+  document.getElementById('btn-back').classList.add('hidden');
+  document.getElementById('start').classList.remove('hidden');
+}
+
+function shareResult() {
+  const name = document.getElementById('r-name').textContent;
+  const text = `我在《帽子工厂人格测试》中被鉴定为「${name}」！快来测测你的专属帽子 🎩`;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text)
+      .then(() => alert('✅ 已复制到剪贴板！'))
+      .catch(() => fallbackCopy(text));
+  } else {
+    fallbackCopy(text);
+  }
+}
+
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
+  document.body.appendChild(ta);
+  ta.focus(); ta.select();
+  try { document.execCommand('copy'); alert('✅ 已复制！'); }
+  catch { alert('请手动复制：\n' + text); }
+  document.body.removeChild(ta);
+}
+</script>
+</body>
+</html>
